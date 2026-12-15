@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MediCore Dashboard</title><style>
+:root{--navy:#1e3a8a;--teal:#0f766e;--bg:#f1f5f9;--ink:#0f172a;--mut:#64748b;--card:#fff;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:20px 28px}h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:#bfdbfe;font-size:13px}
+main{max-width:1150px;margin:0 auto;padding:20px 16px 40px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:10px;padding:14px;border-left:4px solid var(--teal)}.kpi b{display:block;font-size:26px;color:var(--navy)}.kpi span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.card{background:var(--card);border-radius:10px;padding:16px;overflow-x:auto}.card h2{margin:0 0 2px;font-size:15px;color:var(--navy)}.card small{color:var(--mut);font-size:11px;display:block;margin-bottom:10px}
+.row{display:grid;grid-template-columns:150px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
+.bar{background:#e2e8f0;border-radius:4px;height:14px}.bar i{display:block;height:100%;border-radius:4px;background:var(--navy)}.row em{font-style:normal;text-align:right;font-weight:bold}
+.seg{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:8px 0}.seg i{display:flex;align-items:center;justify-content:center;color:#fff;font:bold 12px Helvetica}
+.leg{font-size:12px;display:flex;gap:14px;flex-wrap:wrap}.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+table{border-collapse:collapse;width:100%;font-size:12px}th{background:var(--navy);color:#fff;text-align:left;padding:6px}td{padding:6px;border-bottom:1px solid var(--line)}
+.wide{grid-column:1/-1}footer{text-align:center;color:var(--mut);font-size:11px;margin-top:20px}
+</style></head><body>
+<header><h1>MediCore Dashboard</h1><p>Bahria University, Islamabad Campus | Department of Computer Science | Database Management Systems, Fall 2026</p></header>
+<main><div class="kpis" id="kpis"></div><div class="grid" id="grid"></div>
+<footer>Data snapshot from the MediCore database (fictional sample data). Each panel is the result of the SQL query named in its subtitle.</footer></main>
+<script>
+const D={"kpi": [["Hospitals", "4"], ["Patients", "15"], ["Doctors", "9"], ["Appointments", "24"], ["Total beds", "30"], ["Admitted now", 3]], "q": {"Q2": {"cols": ["doctor", "specialization", "completed_visits"], "rows": [["Dr. Tariq Mehmood", "Pulmonologist", "3"], ["Dr. Ahmed Raza", "Cardiologist", "3"], ["Dr. Sana Malik", "General Physician", "3"], ["Dr. Ayesha Siddiqui", "Pediatrician", "2"], ["Dr. Imran Qureshi", "Cardiologist", "2"], ["Dr. Zainab Hussain", "Cardiologist", "2"], ["Dr. Bilal Khan", "Orthopedic Surgeon", "2"], ["Dr. Farah Naz", "General Physician", "1"]]}, "Q4": {"cols": ["disease", "cases"], "rows": [["Hypertension", "6"], ["COPD", "3"], ["Viral Fever", "3"], ["Angina Pectoris", "2"], ["Ankle Sprain", "1"]]}, "Q8": {"cols": ["hospital", "total_beds", "occupied", "available", "occupancy_pct"], "rows": [["Aga Khan University Hospital", "6", "1", "5", "16.7"], ["Lady Reading Hospital", "6", "1", "5", "16.7"], ["Pakistan Institute of Medical Sciences", "9", "1", "7", "11.1"], ["Shifa International Hospital", "9", "0", "8", "0.0"]]}, "Q11": {"cols": ["hospital", "consultation_revenue"], "rows": [["Shifa International Hospital", "20000.00"], ["Pakistan Institute of Medical Sciences", "13500.00"], ["Aga Khan University Hospital", "10000.00"], ["Lady Reading Hospital", "7000.00"]]}, "Q12": {"cols": ["age_group", "patients"], "rows": [["Adult (18-59)", "9"], ["Senior (60+)", "3"], ["Child (0-17)", "3"]]}}, "t": [{"sql": "SELECT * FROM v_current_admissions", "cols": ["admission_id", "patient", "hospital", "ward", "bed_number", "admit_date", "days_admitted", "charges_so_far"], "rows": [["10", "Omar Farooq", "Aga Khan University Hospital", "Private Wing", "1", "2026-11-06", "3", "54000.00"], ["7", "Rukhsana Bibi", "Lady Reading Hospital", "General Ward", "1", "2026-10-14", "26", "39000.00"], ["8", "Hamid Gul", "Pakistan Institute of Medical Sciences", "ICU", "1", "2026-10-22", "18", "162000.00"]]}, {"sql": "SELECT * FROM v_upcoming_appointments ORDER BY appt_date", "cols": ["appt_date", "appt_time", "patient", "doctor", "hospital", "reason"], "rows": [["2026-11-10", "14:00:00", "Fatima Noor", "Dr. Bilal Khan", "Shifa International Hospital", "Knee physiotherapy review"], ["2026-11-11", "11:00:00", "Mehwish Arif", "Dr. Ayesha Siddiqui", "Shifa International Hospital", "Child follow-up"], ["2026-11-12", "11:30:00", "Rukhsana Bibi", "Dr. Tariq Mehmood", "Lady Reading Hospital", "Cough review"], ["2026-11-13", "09:00:00", "Sadia Perveen", "Dr. Farah Naz", "Lady Reading Hospital", "Headache follow-up"]]}]};
+const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+const num=v=>Number(v).toLocaleString("en-US",{maximumFractionDigits:1});
+D.kpi.forEach(k=>document.getElementById("kpis").append($("div","kpi","<b>"+k[1]+"</b><span>"+k[0]+"</span>")));
+const grid=document.getElementById("grid");
+function bars(title,sub,q,lc,vc,suffix,color){const c=$("div","card","<h2>"+title+"</h2><small>"+sub+"</small>");
+ const li=q.cols.indexOf(lc),vi=q.cols.indexOf(vc),max=Math.max(...q.rows.map(r=>+r[vi]),1);
+ q.rows.forEach(r=>c.append($("div","row","<span>"+esc(r[li])+"</span><div class='bar'><i style='width:"+(100*r[vi]/max)+"%;background:"+(color||"")+"'></i></div><em>"+num(r[vi])+(suffix||"")+"</em>")));grid.append(c)}
+bars("Bed occupancy by hospital","Query Q8 / view v_hospital_occupancy",D.q.Q8,"hospital","occupancy_pct","%","#0f766e");
+bars("Top diagnoses","Query Q4",D.q.Q4,"disease","cases","");
+bars("Completed visits per doctor","Query Q2",D.q.Q2,"doctor","completed_visits","","#7c3aed");
+bars("Consultation revenue by hospital","Query Q11 (PKR)",D.q.Q11,"hospital","consultation_revenue","","#b45309");
+(function(){const q=D.q.Q12,col=["#1e3a8a","#0f766e","#b45309"],tot=q.rows.reduce((a,r)=>a+ +r[1],0);
+ const c=$("div","card","<h2>Patients by age group</h2><small>Query Q12</small>"),s=$("div","seg"),l=$("div","leg");
+ q.rows.forEach((r,i)=>{const e=$("i","",r[1]);e.style.background=col[i];e.style.width=(100*r[1]/tot)+"%";s.append(e);l.append($("span","","<b style='background:"+col[i]+"'></b>"+esc(r[0])+": "+r[1]))});
+ c.append(s,l);grid.append(c)})();
+[["Patients currently admitted","View v_current_admissions"],["Upcoming appointments","View v_upcoming_appointments"]].forEach((m,i)=>{const t=D.t[i],c=$("div","card wide","<h2>"+m[0]+"</h2><small>"+m[1]+"</small>");
+ c.append($("table","","<tr>"+t.cols.map(x=>"<th>"+esc(x.replace(/_/g," "))+"</th>").join("")+"</tr>"+t.rows.map(r=>"<tr>"+r.map(x=>"<td>"+esc(x)+"</td>").join("")+"</tr>").join("")));grid.append(c)});
+</script></body></html>
